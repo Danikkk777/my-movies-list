@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Моё кино — смотрел и хочу посмотреть</title>
+  <style>
+    /* ==========================================================================
+       1. СПОКОЙНАЯ ТЁПЛАЯ ПАЛИТРА И ПЕРЕМЕННЫЕ ДОСТУПНОСТИ
+       ========================================================================== */
+    :root {
+      --bg-page: #faf6f0;
+      --bg-card: #fffdf9;
+      --bg-soft: #f3ece1;
+      --bg-input: #faf6f0;
+      --bg-sage-soft: #e6f0e8;
+      --border-soft: #e2d7c7;
+      --text-main: #3b2f26;
+      --text-muted: #6b5b4e;
+      --accent-green: #3f7d58;
+      --accent-green-hover: #326647;
+      --accent-green-border: #b8d8c1;
+      --amber-soft: #f7ead2;
+      --amber-border: #e5c998;
+      --amber-text: #7a5216;
+      --rose-soft: #fbe9e7;
+      --rose-border: #e8beb9;
+      --rose-text: #8f352c;
+      --star-active: #d98218;
+      --star-inactive: #d4c6b4;
+      --shadow-card: 0 8px 24px rgba(59, 47, 38, 0.06);
+      --base-size: 19px;
+      --radius-card: 24px;
+      --radius-btn: 16px;
+    }
+
+    /* Мягкая тёмная тема без резкого контраста */
+    html.dark-theme {
+      --bg-page: #191715;
+      --bg-card: #24201d;
+      --bg-soft: #2e2925;
+      --bg-input: #1d1a17;
+      --bg-sage-soft: #22352a;
+      --border-soft: #3d3630;
+      --text-main: #f3ece3;
+      --text-muted: #c2b5a7;
+      --accent-green: #58a677;
+      --accent-green-hover: #67b887;
+      --accent-green-border: #3a634b;
+      --amber-soft: #3a2e1c;
+      --amber-border: #634d2c;
+      --amber-text: #f3c87b;
+      --rose-soft: #3b2321;
+      --rose-border: #6b3b37;
+      --rose-text: #f2a79f;
+      --star-active: #f0a43b;
+      --star-inactive: #574d44;
+      --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Увеличенный шрифт для максимально спокойного чтения */
+    html.large-text {
+      --base-size: 23px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: var(--base-size);
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* ==========================================================================
+       2. КОНТЕЙНЕР И ШАПКА САЙТА
+       ========================================================================== */
+    .page-wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 22px 16px 56px;
+    }
+
+    .site-header {
+      background-color: var(--bg-card);
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-card);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 24px;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex: 1 1 320px;
+    }
+
+    .brand-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      background-color: var(--bg-sage-soft);
+      border: 2px solid var(--accent-green-border);
+      color: var(--accent-green);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .site-title {
+      margin: 0;
+      font-size: 1.55rem;
+      line-height: 1.25;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .site-subtitle {
+      margin: 4px 0 0;
+      font-size: 0.94rem;
+      color: var(--text-muted);
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 2px solid var(--border-soft);
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      border-radius: 16px;
+      font-size: 0.94rem;
+      font-weight: 700;
+    }
+
+    .stat-pill-watched {
+      background-color: var(--bg-sage-soft);
+      border: 2px solid var(--accent-green-border);
+      color: var(--text-main);
+    }
+
+    .stat-pill-planned {
+      background-color: var(--amber-soft);
+      border: 2px solid var(--amber-border);
+      color: var(--text-main);
+    }
+
+    .stat-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 30px;
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 999px;
+      background-color: var(--bg-card);
+      font-weight: 800;
+    }
+
+    /* ==========================================================================
+       3. КРУПНЫЕ УДОБНЫЕ КНОПКИ
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 52px;
+      padding: 12px 20px;
+      border-radius: var(--radius-btn);
+      border: 2px solid transparent;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1.3;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.1s ease;
+      user-select: none;
+      text-align: center;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    .filter-tab:focus-visible,
+    .star-btn:focus-visible {
+      outline: 3px solid var(--accent-green);
+      outline-offset: 2px;
+    }
+
+    .btn-soft {
+      background-color: var(--bg-soft);
+      border-color: var(--border-soft);
+      color: var(--text-main);
+    }
+
+    .btn-soft:hover {
+      border-color: var(--accent-green);
+    }
+
+    .btn-soft[aria-pressed="true"] {
+      background-color: var(--amber-soft);
+      border-color: var(--amber-border);
+    }
+
+    .btn-primary {
+      background-color: var(--accent-green);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-green-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-soft);
+      border-color: var(--border-soft);
+      color: var(--text-main);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--bg-sage-soft);
+      border-color: var(--accent-green-border);
+    }
+
+    .btn-danger-soft {
+      background-color: var(--rose-soft);
+      border-color: var(--rose-border);
+      color: var(--rose-text);
+    }
+
+    .btn-danger-soft:hover {
+      opacity: 0.9;
+    }
+
+    /* ==========================================================================
+       4. КАРТОЧКИ РАЗДЕЛОВ И ФОРМА ДОБАВЛЕНИЯ
+       ========================================================================== */
+    .card {
+      background-color: var(--bg-card);
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-card);
+      padding: 24px 22px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 24px;
+    }
+
+    .section-title {
+      margin: 0 0 6px;
+      font-size: 1.28rem;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+
+    .section-desc {
+      margin: 0 0 20px;
+      font-size: 0.94rem;
+      color: var(--text-muted);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .form-field-full {
+      grid-column: 1 / -1;
+    }
+
+    @media (max-width: 680px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field-label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.94rem;
+      margin-bottom: 8px;
+      color: var(--text-main);
+    }
+
+    .field-input,
+    .field-select,
+    .field-textarea {
+      width: 100%;
+      min-height: 54px;
+      padding: 12px 16px;
+      border-radius: 16px;
+      border: 2px solid var(--border-soft);
+      background-color: var(--bg-input);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.98rem;
+      line-height: 1.45;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .field-textarea {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    .field-input:focus,
+    .field-select:focus,
+    .field-textarea:focus {
+      outline: none;
+      border-color: var(--accent-green);
+      background-color: var(--bg-card);
+    }
+
+    /* Блок выбора оценки в форме */
+    .rating-picker-box {
+      display: none;
+      background-color: var(--bg-soft);
+      border: 2px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 14px 16px;
+    }
+
+    .rating-picker-box.is-visible {
+      display: block;
+    }
+
+    .stars-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .star-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      border: 2px solid var(--border-soft);
+      background-color: var(--bg-card);
+      color: var(--star-inactive);
+      font-size: 1.35rem;
+      cursor: pointer;
+      transition: transform 0.12s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .star-btn.is-active {
+      color: var(--star-active);
+      border-color: var(--amber-border);
+      background-color: var(--amber-soft);
+    }
+
+    .star-btn:hover {
+      transform: scale(1.06);
+    }
+
+    .rating-hint-text {
+      margin-left: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .form-submit-row {
+      margin-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .form-submit-row .btn-primary {
+      flex: 1 1 240px;
+      min-height: 58px;
+      font-size: 1.02rem;
+    }
+
+    /* ==========================================================================
+       5. ВКЛАДКИ ФИЛЬТРОВ И ПОИСК
+       ========================================================================== */
+    .filter-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .filter-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 720px) {
+      .filter-tabs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .filter-tab {
+      min-height: 52px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      border: 2px solid var(--border-soft);
+      background-color: var(--bg-soft);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .filter-tab:hover {
+      border-color: var(--accent-green);
+    }
+
+    .filter-tab.is-active {
+      background-color: var(--accent-green);
+      border-color: var(--accent-green);
+      color: #ffffff;
+    }
+
+    .search-wrap {
+      position: relative;
+    }
+
+    .search-input {
+      width: 100%;
+      min-height: 54px;
+      padding: 12px 16px 12px 46px;
+      border-radius: 16px;
+      border: 2px solid var(--border-soft);
+      background-color: var(--bg-input);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.96rem;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       6. КАРТОЧКИ ФИЛЬМОВ И СЕРИАЛОВ
+       ========================================================================== */
+    .movies-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .movie-card {
+      background-color: var(--bg-page);
+      border: 2px solid var(--border-soft);
+      border-radius: 22px;
+      padding: 20px 20px;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .movie-card.is-watched {
+      background-color: var(--bg-card);
+      border-color: var(--accent-green-border);
+    }
+
+    .movie-card-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .movie-title {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 800;
+      line-height: 1.32;
+      color: var(--text-main);
+    }
+
+    .badges-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      border: 1.5px solid var(--border-soft);
+      background-color: var(--bg-soft);
+      color: var(--text-main);
+    }
+
+    .badge-status-watched {
+      background-color: var(--bg-sage-soft);
+      border-color: var(--accent-green-border);
+      color: var(--accent-green);
+    }
+
+    .badge-status-planned {
+      background-color: var(--amber-soft);
+      border-color: var(--amber-border);
+      color: var(--amber-text);
+    }
+
+    .badge-recommend {
+      background-color: var(--amber-soft);
+      border-color: var(--amber-border);
+      color: var(--amber-text);
+    }
+
+    /* Быстрый выбор звёзд прямо в карточке просмотренного фильма */
+    .card-rating-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 14px;
+    }
+
+    .card-rating-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    .card-star-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border-soft);
+      background-color: var(--bg-soft);
+      color: var(--star-inactive);
+      font-size: 1.15rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s ease, color 0.15s ease;
+    }
+
+    .card-star-btn.is-active {
+      color: var(--star-active);
+      background-color: var(--amber-soft);
+      border-color: var(--amber-border);
+    }
+
+    .card-star-btn:hover {
+      transform: scale(1.08);
+    }
+
+    .friend-note-box {
+      margin-top: 14px;
+      padding: 13px 16px;
+      border-radius: 16px;
+      background-color: var(--bg-soft);
+      border-left: 4px solid var(--accent-green);
+      font-size: 0.95rem;
+      color: var(--text-main);
+    }
+
+    .friend-note-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .movie-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1.5px solid var(--border-soft);
+    }
+
+    .movie-actions .btn-toggle-status {
+      flex: 1 1 220px;
+    }
+
+    /* Пустое состояние */
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      border-radius: 20px;
+      border: 2px dashed var(--border-soft);
+      background-color: var(--bg-page);
+      color: var(--text-muted);
+    }
+
+    .empty-state-title {
+      margin: 0 0 6px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* ==========================================================================
+       7. ПОДВАЛ С ПОДСКАЗКОЙ ДЛЯ GITHUB И КНОПКОЙ СБРОСА
+       ========================================================================== */
+    .site-footer {
+      background-color: var(--bg-card);
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-card);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .footer-tip {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .code-chip {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 8px;
+      background-color: var(--bg-soft);
+      border: 1px solid var(--border-soft);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.86em;
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    .footer-bottom-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1.5px solid var(--border-soft);
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* Уведомление-плашка с возможностью отмены удаления */
+    .toast-banner {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      width: min(92vw, 540px);
+      background-color: var(--bg-card);
+      border: 2px solid var(--accent-green);
+      border-radius: 18px;
+      padding: 14px 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .toast-banner.is-visible {
+      display: flex;
+    }
+
+    .toast-text {
+      font-size: 0.94rem;
+      font-weight: 700;
+    }
+
+    /* Модальное окно подтверждения сброса примера */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background-color: rgba(25, 23, 21, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.is-visible {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      background-color: var(--bg-card);
+      border: 2px solid var(--border-soft);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .modal-title {
+      margin: 0 0 8px;
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .modal-text {
+      margin: 0 0 20px;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Плашка уведомления (с кнопкой «Вернуть» при удалении) -->
+  <div id="toast-banner" class="toast-banner" role="status" aria-live="polite">
+    <span id="toast-text" class="toast-text"></span>
+    <button type="button" id="toast-undo-btn" class="btn btn-secondary" style="min-height: 42px; padding: 8px 14px; display: none;">
+      Вернуть
+    </button>
+  </div>
+
+  <!-- Модальное окно подтверждения сброса примеров -->
+  <div id="reset-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title">
+    <div class="modal-card">
+      <h2 id="reset-modal-title" class="modal-title">Вернуть стартовый список?</h2>
+      <p class="modal-text">
+        Текущие записи в браузере заменятся на начальный пример из 6 фильмов, чтобы снова показать список другу с нуля.
+      </p>
+      <div class="modal-actions">
+        <button type="button" id="cancel-reset-btn" class="btn btn-secondary">Отмена</button>
+        <button type="button" id="confirm-reset-btn" class="btn btn-primary">Да, вернуть пример</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-wrap">
+    <!-- 1. ШАПКА САЙТА -->
+    <header class="site-header">
+      <div class="header-top">
+        <div class="brand-group">
+          <div class="brand-icon" aria-hidden="true">
+            <!-- Иконка киноплёнки / экрана -->
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="4" width="20" height="16" rx="3"></rect>
+              <path d="m10 9 5 3-5 3V9Z"></path>
+            </svg>
+          </div>
+          <div>
+            <h1 class="site-title">Моё кино</h1>
+            <p class="site-subtitle">Какие фильмы и сериалы уже посмотрел, а что хочу посмотреть дальше</p>
+          </div>
+        </div>
+
+        <div class="header-controls">
+          <button type="button" id="font-toggle-btn" class="btn btn-soft" aria-pressed="false">
+            <span aria-hidden="true">Аа</span>
+            <span id="font-toggle-label">Крупный шрифт</span>
+          </button>
+
+          <button type="button" id="theme-toggle-btn" class="btn btn-soft" aria-pressed="false">
+            <span id="theme-toggle-icon" aria-hidden="true">🌙</span>
+            <span id="theme-toggle-label">Тёмная тема</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Счётчики прогресса -->
+      <div class="stats-bar" aria-label="Счётчик фильмов">
+        <div class="stat-pill stat-pill-watched">
+          <span>Уже посмотрел:</span>
+          <span id="watched-count" class="stat-count">0</span>
+        </div>
+        <div class="stat-pill stat-pill-planned">
+          <span>Хочу посмотреть:</span>
+          <span id="planned-count" class="stat-count">0</span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- 2. ПРОСТАЯ ФОРМА ДОБАВЛЕНИЯ ФИЛЬМА -->
+      <section class="card" aria-labelledby="add-section-title">
+        <h2 id="add-section-title" class="section-title">Добавить в список</h2>
+        <p class="section-desc">Запишите название, выберите статус и при желании оставьте короткую заметку для друга.</p>
+
+        <form id="add-movie-form" novalidate>
+          <div class="form-grid">
+            <div class="form-field-full">
+              <label for="movie-title-input" class="field-label">Название фильма, сериала или мультфильма</label>
+              <input
+                type="text"
+                id="movie-title-input"
+                class="field-input"
+                placeholder="Например: Интерстеллар или 1+1"
+                required
+              />
+            </div>
+
+            <div>
+              <label for="movie-type-select" class="field-label">Что это?</label>
+              <select id="movie-type-select" class="field-select">
+                <option value="Фильм">Фильм</option>
+                <option value="Сериал">Сериал</option>
+                <option value="Мультфильм">Мультфильм</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="movie-status-select" class="field-label">Статус</label>
+              <select id="movie-status-select" class="field-select">
+                <option value="planned">Буду смотреть</option>
+                <option value="watched">Уже смотрел</option>
+              </select>
+            </div>
+
+            <!-- Оценка 1-5 звёзд (появляется, когда выбран статус «Уже смотрел») -->
+            <div id="form-rating-box" class="form-field-full rating-picker-box">
+              <span class="field-label" style="margin-bottom: 2px;">Оценка (по желанию — 5 звёзд попадут во вкладку «Советую другу»):</span>
+              <div class="stars-row" id="form-stars-row" role="group" aria-label="Выберите оценку от 1 до 5 звёзд">
+                <button type="button" class="star-btn" data-star="1" aria-label="1 звезда">★</button>
+                <button type="button" class="star-btn" data-star="2" aria-label="2 звезды">★</button>
+                <button type="button" class="star-btn" data-star="3" aria-label="3 звезды">★</button>
+                <button type="button" class="star-btn" data-star="4" aria-label="4 звезды">★</button>
+                <button type="button" class="star-btn" data-star="5" aria-label="5 звёзд">★</button>
+                <span id="form-rating-hint" class="rating-hint-text">Без оценки</span>
+              </div>
+            </div>
+
+            <div class="form-field-full">
+              <label for="movie-note-input" class="field-label">Заметка или совет другу (необязательно)</label>
+              <textarea
+                id="movie-note-input"
+                class="field-textarea"
+                rows="2"
+                placeholder="Например: Очень душевный фильм, советую посмотреть вечером"
+              ></textarea>
+            </div>
+          </div>
+
+          <div class="form-submit-row">
+            <button type="submit" class="btn btn-primary">
+              + Добавить в список
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- 3. ВКЛАДКИ ФИЛЬТРОВ, ПОИСК И СПИСОК КАРТОЧЕК -->
+      <section class="card" aria-labelledby="list-section-title">
+        <h2 id="list-section-title" class="section-title">Мой список кино</h2>
+        <p class="section-desc">Переключайте вкладки, ставьте оценки или переносите фильмы из планов в просмотренные одним нажатием.</p>
+
+        <div class="filter-toolbar">
+          <div class="filter-tabs" role="tablist" aria-label="Фильтр списка">
+            <button type="button" class="filter-tab is-active" role="tab" aria-selected="true" data-filter="all">
+              Все
+            </button>
+            <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="planned">
+              Буду смотреть
+            </button>
+            <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="watched">
+              Уже смотрел
+            </button>
+            <button type="button" class="filter-tab" role="tab" aria-selected="false" data-filter="recommended">
+              Советую другу
+            </button>
+          </div>
+
+          <div class="search-wrap">
+            <span class="search-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.3-4.3"></path>
+              </svg>
+            </span>
+            <label for="search-input" class="field-label" style="position: absolute; width: 1px; height: 1px; overflow: hidden;">Поиск по названию или заметке</label>
+            <input
+              type="search"
+              id="search-input"
+              class="search-input"
+              placeholder="Поиск по названию или заметке..."
+            />
+          </div>
+        </div>
+
+        <!-- Список карточек фильмов -->
+        <div id="movies-list" class="movies-list" aria-live="polite"></div>
+
+        <!-- Пустое состояние -->
+        <div id="empty-state" class="empty-state" style="display: none;">
+          <p class="empty-state-title">Здесь пока пусто</p>
+          <p style="margin: 0;">Попробуйте выбрать другую вкладку, очистить поиск или добавить фильм сверху.</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- 4. ПОДВАЛ С ПОДСКАЗКОЙ ДЛЯ GITHUB И КНОПКОЙ СБРОСА ПРИМЕРА -->
+    <footer class="site-footer">
+      <p class="footer-tip">
+        <strong>Подсказка для публикации на GitHub:</strong> подойдут простые названия репозитория вроде
+        <span class="code-chip">my-movies-list</span> или <span class="code-chip">kino-spisok</span>.
+        Сохраните этот файл как <span class="code-chip">index.html</span> и включите GitHub Pages — друг сможет открыть страницу прямо со своего телефона по ссылке.
+      </p>
+
+      <div class="footer-bottom-row">
+        <span>Все изменения сохраняются прямо в браузере (<span class="code-chip">localStorage</span>).</span>
+        <button type="button" id="open-reset-btn" class="btn btn-secondary" style="min-height: 46px; padding: 10px 16px;">
+          Сбросить пример
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'moe_kino_friend_list_v1';
+
+      // Стартовый набор душевных фильмов, чтобы сразу было понятно, как устроен список
+      function createStarterMovies() {
+        return [
+          {
+            id: 'm-1',
+            title: '1+1 (Неприкасаемые)',
+            type: 'Фильм',
+            status: 'watched',
+            rating: 5,
+            note: 'Очень тёплый, смешной и светлый фильм о настоящей дружбе. Обязательно посмотри вечером!',
+            createdAt: 6
+          },
+          {
+            id: 'm-2',
+            title: 'Интерстеллар',
+            type: 'Фильм',
+            status: 'watched',
+            rating: 5,
+            note: 'Невероятная музыка и история про космос, время и любовь отца к дочери. Лучше смотреть на большом экране.',
+            createdAt: 5
+          },
+          {
+            id: 'm-3',
+            title: 'Зелёная миля',
+            type: 'Фильм',
+            status: 'watched',
+            rating: 5,
+            note: 'Сильное и глубокое кино, после которого долго сидишь в тишине. Советую от души.',
+            createdAt: 4
+          },
+          {
+            id: 'm-4',
+            title: 'Джентльмены',
+            type: 'Фильм',
+            status: 'planned',
+            rating: 0,
+            note: 'Друзья хвалят за бодрый сюжет и диалоги — оставил на ближайшие выходные.',
+            createdAt: 3
+          },
+          {
+            id: 'm-5',
+            title: 'Тайна Коко',
+            type: 'Мультфильм',
+            status: 'watched',
+            rating: 5,
+            note: 'Добрый и красивый мультфильм про семью и мечту. Подойдёт для просмотра всей семьёй.',
+            createdAt: 2
+          },
+          {
+            id: 'm-6',
+            title: 'Шерлок',
+            type: 'Сериал',
+            status: 'planned',
+            rating: 0,
+            note: 'Хочу пересмотреть первые сезоны с Бенедиктом Камбербэтчем — серии смотрятся как отдельные фильмы.',
+            createdAt: 1
+          }
+        ];
+      }
+
+      let state = loadState();
+      let selectedFormRating = 0;
+      let lastDeletedMovie = null;
+      let toastTimeoutId = null;
+
+      function loadState() {
+        const fallback = {
+          movies: createStarterMovies(),
+          filter: 'all',
+          search: '',
+          largeText: false,
+          darkTheme: false
+        };
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return fallback;
+
+          return {
+            movies: Array.isArray(parsed.movies) ? parsed.movies : fallback.movies,
+            filter: ['all', 'planned', 'watched', 'recommended'].includes(parsed.filter) ? parsed.filter : 'all',
+            search: typeof parsed.search === 'string' ? parsed.search : '',
+            largeText: Boolean(parsed.largeText),
+            darkTheme: Boolean(parsed.darkTheme)
+          };
+        } catch (_err) {
+          return fallback;
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_err) {
+          // Игнорируем ошибку, если хранилище переполнено
+        }
+      }
+
+      function escapeHtml(text) {
+        return String(text)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // Плашка уведомлений внизу экрана
+      function showToast(message, canUndo) {
+        const banner = document.getElementById('toast-banner');
+        const textEl = document.getElementById('toast-text');
+        const undoBtn = document.getElementById('toast-undo-btn');
+
+        textEl.textContent = message;
+        undoBtn.style.display = canUndo ? 'inline-flex' : 'none';
+        banner.classList.add('is-visible');
+
+        if (toastTimeoutId) clearTimeout(toastTimeoutId);
+        toastTimeoutId = setTimeout(function () {
+          banner.classList.remove('is-visible');
+        }, canUndo ? 5000 : 2800);
+      }
+
+      // =========================================================================
+      // ДОСТУПНОСТЬ: КРУПНЫЙ ШРИФТ И СВЕТЛАЯ / ТЁМНАЯ ТЕМА
+      // =========================================================================
+      function applyPreferences() {
+        document.documentElement.classList.toggle('large-text', state.largeText);
+        document.documentElement.classList.toggle('dark-theme', state.darkTheme);
+
+        const fontBtn = document.getElementById('font-toggle-btn');
+        const fontLabel = document.getElementById('font-toggle-label');
+        fontBtn.setAttribute('aria-pressed', String(state.largeText));
+        fontLabel.textContent = state.largeText ? 'Обычный шрифт' : 'Крупный шрифт';
+
+        const themeBtn = document.getElementById('theme-toggle-btn');
+        const themeIcon = document.getElementById('theme-toggle-icon');
+        const themeLabel = document.getElementById('theme-toggle-label');
+        themeBtn.setAttribute('aria-pressed', String(state.darkTheme));
+        themeIcon.textContent = state.darkTheme ? '☀️' : '🌙';
+        themeLabel.textContent = state.darkTheme ? 'Светлая тема' : 'Тёмная тема';
+      }
+
+      // =========================================================================
+      // ФОРМА ДОБАВЛЕНИЯ ФИЛЬМА
+      // =========================================================================
+      function updateFormRatingUI() {
+        const statusVal = document.getElementById('movie-status-select').value;
+        const ratingBox = document.getElementById('form-rating-box');
+        ratingBox.classList.toggle('is-visible', statusVal === 'watched');
+
+        const stars = document.querySelectorAll('#form-stars-row .star-btn');
+        stars.forEach(function (btn) {
+          const val = Number(btn.getAttribute('data-star'));
+          btn.classList.toggle('is-active', val <= selectedFormRating);
+        });
+
+        const hint = document.getElementById('form-rating-hint');
+        if (selectedFormRating === 0) {
+          hint.textContent = 'Без оценки';
+        } else if (selectedFormRating === 5) {
+          hint.textContent = '5 из 5 — попадёт в «Советую другу»';
+        } else {
+          hint.textContent = selectedFormRating + ' из 5';
+        }
+      }
+
+      // =========================================================================
+      // ОТРИСОВКА СЧЁТЧИКОВ, ВКЛАДОК И КАРТОЧЕК ФИЛЬМОВ
+      // =========================================================================
+      function renderStats() {
+        const watched = state.movies.filter(function (m) {
+          return m.status === 'watched';
+        }).length;
+        const planned = state.movies.filter(function (m) {
+          return m.status === 'planned';
+        }).length;
+
+        document.getElementById('watched-count').textContent = String(watched);
+        document.getElementById('planned-count').textContent = String(planned);
+      }
+
+      function renderFilterTabs() {
+        document.querySelectorAll('.filter-tab').forEach(function (tab) {
+          const isActive = tab.getAttribute('data-filter') === state.filter;
+          tab.classList.toggle('is-active', isActive);
+          tab.setAttribute('aria-selected', String(isActive));
+        });
+      }
+
+      function renderMovies() {
+        renderStats();
+        renderFilterTabs();
+
+        const query = state.search.trim().toLowerCase();
+        const filtered = state.movies.filter(function (movie) {
+          if (state.filter === 'planned' && movie.status !== 'planned') return false;
+          if (state.filter === 'watched' && movie.status !== 'watched') return false;
+          if (state.filter === 'recommended') {
+            // Во вкладку «Советую другу» попадают просмотренные с оценкой 5 или с рекомендацией в заметке
+            const isFiveStars = movie.status === 'watched' && Number(movie.rating) >= 5;
+            const hasAdvice = movie.note && /совету|рекоменд|обязательн/i.test(movie.note);
+            if (!isFiveStars && !hasAdvice) return false;
+          }
+
+          if (query) {
+            const haystack = (movie.title + ' ' + (movie.note || '') + ' ' + movie.type).toLowerCase();
+            if (!haystack.includes(query)) return false;
+          }
+
+          return true;
+        });
+
+        const listEl = document.getElementById('movies-list');
+        const emptyEl = document.getElementById('empty-state');
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = '';
+          emptyEl.style.display = 'block';
+          return;
+        }
+
+        emptyEl.style.display = 'none';
+        listEl.innerHTML = filtered
+          .map(function (movie) {
+            const isWatched = movie.status === 'watched';
+            const rating = Number(movie.rating) || 0;
+            const isRecommended = isWatched && rating >= 5;
+
+            const statusBadge = isWatched
+              ? '<span class="badge badge-status-watched">✓ Уже смотрел</span>'
+              : '<span class="badge badge-status-planned">🕒 Буду смотреть</span>';
+
+            const recommendBadge = isRecommended
+              ? '<span class="badge badge-recommend">★ Советую другу</span>'
+              : '';
+
+            let starsHtml = '';
+            if (isWatched) {
+              const starButtons = [1, 2, 3, 4, 5]
+                .map(function (num) {
+                  const activeClass = num <= rating ? 'is-active' : '';
+                  return (
+                    '<button type="button" class="card-star-btn ' +
+                    activeClass +
+                    '" data-rate-id="' +
+                    escapeHtml(movie.id) +
+                    '" data-rate-val="' +
+                    num +
+                    '" aria-label="Поставить оценку ' +
+                    num +
+                    ' из 5">★</button>'
+                  );
+                })
+                .join('');
+
+              starsHtml =
+                '<div class="card-rating-row">' +
+                '<span class="card-rating-label">Моя оценка:</span>' +
+                starButtons +
+                '</div>';
+            }
+
+            const noteHtml =
+              movie.note && movie.note.trim()
+                ? '<div class="friend-note-box"><span class="friend-note-label">Заметка для друга</span>' +
+                  escapeHtml(movie.note.trim()) +
+                  '</div>'
+                : '';
+
+            const toggleBtnText = isWatched ? 'Вернуть в планы' : '✓ Отметить: смотрел';
+            const toggleBtnClass = isWatched ? 'btn btn-secondary btn-toggle-status' : 'btn btn-primary btn-toggle-status';
+
+            return (
+              '<article class="movie-card ' +
+              (isWatched ? 'is-watched' : '') +
+              '">' +
+              '<div class="movie-card-top">' +
+              '<div>' +
+              '<h3 class="movie-title">' +
+              escapeHtml(movie.title) +
+              '</h3>' +
+              '<div class="badges-row">' +
+              '<span class="badge">' +
+              escapeHtml(movie.type) +
+              '</span>' +
+              statusBadge +
+              recommendBadge +
+              '</div>' +
+              '</div>' +
+              '</div>' +
+              starsHtml +
+              noteHtml +
+              '<div class="movie-actions">' +
+              '<button type="button" class="' +
+              toggleBtnClass +
+              '" data-toggle-id="' +
+              escapeHtml(movie.id) +
+              '">' +
+              toggleBtnText +
+              '</button>' +
+              '<button type="button" class="btn btn-danger-soft" data-delete-id="' +
+              escapeHtml(movie.id) +
+              '">Удалить</button>' +
+              '</div>' +
+              '</article>'
+            );
+          })
+          .join('');
+      }
+
+      // =========================================================================
+      // ДЕЙСТВИЯ ПОЛЬЗОВАТЕЛЯ
+      // =========================================================================
+      function handleAddMovie(event) {
+        event.preventDefault();
+        const titleInput = document.getElementById('movie-title-input');
+        const typeSelect = document.getElementById('movie-type-select');
+        const statusSelect = document.getElementById('movie-status-select');
+        const noteInput = document.getElementById('movie-note-input');
+
+        const title = titleInput.value.trim();
+        if (!title) {
+          showToast('Напишите сначала название фильма или сериала', false);
+          titleInput.focus();
+          return;
+        }
+
+        const status = statusSelect.value === 'watched' ? 'watched' : 'planned';
+        const newMovie = {
+          id: 'm-' + Date.now(),
+          title: title,
+          type: typeSelect.value || 'Фильм',
+          status: status,
+          rating: status === 'watched' ? selectedFormRating : 0,
+          note: noteInput.value.trim(),
+          createdAt: Date.now()
+        };
+
+        state.movies.unshift(newMovie);
+        saveState();
+        renderMovies();
+
+        titleInput.value = '';
+        noteInput.value = '';
+        selectedFormRating = 0;
+        updateFormRatingUI();
+        showToast('Добавлено в список: «' + title + '»', false);
+      }
+
+      function toggleMovieStatus(movieId) {
+        const movie = state.movies.find(function (m) {
+          return m.id === movieId;
+        });
+        if (!movie) return;
+
+        if (movie.status === 'planned') {
+          movie.status = 'watched';
+          if (!movie.rating) movie.rating = 5;
+          showToast('Отмечено как просмотренное: «' + movie.title + '»', false);
+        } else {
+          movie.status = 'planned';
+          showToast('Возвращено в планы: «' + movie.title + '»', false);
+        }
+
+        saveState();
+        renderMovies();
+      }
+
+      function setMovieRating(movieId, value) {
+        const movie = state.movies.find(function (m) {
+          return m.id === movieId;
+        });
+        if (!movie) return;
+
+        movie.rating = movie.rating === value ? 0 : value;
+        saveState();
+        renderMovies();
+      }
+
+      function deleteMovie(movieId) {
+        const idx = state.movies.findIndex(function (m) {
+          return m.id === movieId;
+        });
+        if (idx === -1) return;
+
+        lastDeletedMovie = {
+          item: state.movies[idx],
+          index: idx
+        };
+
+        state.movies.splice(idx, 1);
+        saveState();
+        renderMovies();
+        showToast('Удалено: «' + lastDeletedMovie.item.title + '»', true);
+      }
+
+      function undoDelete() {
+        if (!lastDeletedMovie) return;
+        const insertAt = Math.min(lastDeletedMovie.index, state.movies.length);
+        state.movies.splice(insertAt, 0, lastDeletedMovie.item);
+        lastDeletedMovie = null;
+        saveState();
+        renderMovies();
+        document.getElementById('toast-banner').classList.remove('is-visible');
+      }
+
+      // =========================================================================
+      // ПРИВЯЗКА СОБЫТИЙ И ЗАПУСК
+      // =========================================================================
+      document.getElementById('font-toggle-btn').addEventListener('click', function () {
+        state.largeText = !state.largeText;
+        saveState();
+        applyPreferences();
+      });
+
+      document.getElementById('theme-toggle-btn').addEventListener('click', function () {
+        state.darkTheme = !state.darkTheme;
+        saveState();
+        applyPreferences();
+      });
+
+      document.getElementById('movie-status-select').addEventListener('change', updateFormRatingUI);
+
+      document.getElementById('form-stars-row').addEventListener('click', function (e) {
+        const btn = e.target.closest('.star-btn');
+        if (!btn) return;
+        const val = Number(btn.getAttribute('data-star'));
+        selectedFormRating = selectedFormRating === val ? 0 : val;
+        updateFormRatingUI();
+      });
+
+      document.getElementById('add-movie-form').addEventListener('submit', handleAddMovie);
+
+      document.querySelectorAll('.filter-tab').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          state.filter = tab.getAttribute('data-filter');
+          saveState();
+          renderMovies();
+        });
+      });
+
+      const searchInput = document.getElementById('search-input');
+      searchInput.value = state.search;
+      searchInput.addEventListener('input', function () {
+        state.search = searchInput.value;
+        saveState();
+        renderMovies();
+      });
+
+      document.getElementById('movies-list').addEventListener('click', function (e) {
+        const toggleBtn = e.target.closest('[data-toggle-id]');
+        if (toggleBtn) {
+          toggleMovieStatus(toggleBtn.getAttribute('data-toggle-id'));
+          return;
+        }
+
+        const rateBtn = e.target.closest('[data-rate-id]');
+        if (rateBtn) {
+          setMovieRating(
+            rateBtn.getAttribute('data-rate-id'),
+            Number(rateBtn.getAttribute('data-rate-val'))
+          );
+          return;
+        }
+
+        const delBtn = e.target.closest('[data-delete-id]');
+        if (delBtn) {
+          deleteMovie(delBtn.getAttribute('data-delete-id'));
+        }
+      });
+
+      document.getElementById('toast-undo-btn').addEventListener('click', undoDelete);
+
+      // Модальное окно сброса примера
+      const resetModal = document.getElementById('reset-modal');
+      document.getElementById('open-reset-btn').addEventListener('click', function () {
+        resetModal.classList.add('is-visible');
+      });
+
+      document.getElementById('cancel-reset-btn').addEventListener('click', function () {
+        resetModal.classList.remove('is-visible');
+      });
+
+      document.getElementById('confirm-reset-btn').addEventListener('click', function () {
+        state.movies = createStarterMovies();
+        state.filter = 'all';
+        state.search = '';
+        searchInput.value = '';
+        saveState();
+        resetModal.classList.remove('is-visible');
+        renderMovies();
+        showToast('Стартовый список фильмов восстановлен', false);
+      });
+
+      resetModal.addEventListener('click', function (e) {
+        if (e.target === resetModal) {
+          resetModal.classList.remove('is-visible');
+        }
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          resetModal.classList.remove('is-visible');
+        }
+      });
+
+      // Инициализация страницы
+      applyPreferences();
+      updateFormRatingUI();
+      renderMovies();
+    })();
+  </script>
+</body>
+</html>
